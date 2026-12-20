@@ -1,0 +1,155 @@
+{
+    "name": "df_sales_kpis",
+    "properties": {
+        "type": "MappingDataFlow",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "Sales_file_source",
+                        "type": "DatasetReference"
+                    },
+                    "name": "salesfile",
+                    "description": "Import data from Sales_file_source"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "sink_reporting_bypayment",
+                        "type": "DatasetReference"
+                    },
+                    "name": "sinkByPayment"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "sink_reporting_byproduct",
+                        "type": "DatasetReference"
+                    },
+                    "name": "sinkByProduct"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "sink_reporting_bybranch",
+                        "type": "DatasetReference"
+                    },
+                    "name": "sinkByBranch"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "sink_data_science_models",
+                        "type": "DatasetReference"
+                    },
+                    "name": "sinksales"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "window",
+                    "description": "Adds transactional_id: row number over all branches ordered by date"
+                },
+                {
+                    "name": "select"
+                },
+                {
+                    "name": "ByPayment"
+                },
+                {
+                    "name": "ByProduct"
+                },
+                {
+                    "name": "ByBranch"
+                }
+            ],
+            "scriptLines": [
+                "source(output(",
+                "          transaction_branch_id as integer,",
+                "          branch_id as integer,",
+                "          transactional_date as timestamp 'dd/MM/yyyy H:mm',",
+                "          product_id as string,",
+                "          customer_id as long,",
+                "          payment as string,",
+                "          credit_card as string,",
+                "          loyalty_card as boolean,",
+                "          cost as double,",
+                "          quantity as short,",
+                "          price as double",
+                "     ),",
+                "     allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     ignoreNoFilesFound: false,",
+                "     wildcardPaths:['*.csv']) ~> salesfile",
+                "salesfile window(asc(transactional_date, true),",
+                "     transactional_id = rowNumber()) ~> window",
+                "window select(mapColumn(",
+                "          transactional_id,",
+                "          branch_id,",
+                "          transactional_date,",
+                "          product_id,",
+                "          customer_id,",
+                "          payment,",
+                "          credit_card,",
+                "          loyalty_card,",
+                "          cost,",
+                "          quantity,",
+                "          price",
+                "     ),",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true) ~> select",
+                "select aggregate(groupBy(payment),",
+                "     payment_revenue = sum(price),",
+                "     payment_cost = sum(cost),",
+                "     payment_percentage = sum(price) / sum(cost),",
+                "     avg_quantity_per_payment = avg(quantity)) ~> ByPayment",
+                "select aggregate(groupBy(product_id),",
+                "     product_revenue = sum(price),",
+                "     product_cost = sum(cost),",
+                "     product_percentage = sum(price) / sum(cost),",
+                "     avg_quantity_per_product = avg(quantity)) ~> ByProduct",
+                "select aggregate(groupBy(branch_id),",
+                "     total_revenue = sum(price),",
+                "     total_cost = sum(cost),",
+                "     total_percentage = sum(price) / sum(cost),",
+                "     avg_quantity_per_branch = avg(quantity)) ~> ByBranch",
+                "ByPayment sink(allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     partitionFileNames:['KPI_By_Payment.csv'],",
+                "     umask: 0022,",
+                "     preCommands: [],",
+                "     postCommands: [],",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true,",
+                "     partitionBy('hash', 1)) ~> sinkByPayment",
+                "ByProduct sink(allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     partitionFileNames:['KPI_By_Product.csv'],",
+                "     umask: 0022,",
+                "     preCommands: [],",
+                "     postCommands: [],",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true,",
+                "     partitionBy('hash', 1)) ~> sinkByProduct",
+                "ByBranch sink(allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     partitionFileNames:['KPI_By_Branch.csv'],",
+                "     umask: 0022,",
+                "     preCommands: [],",
+                "     postCommands: [],",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true,",
+                "     partitionBy('hash', 1)) ~> sinkByBranch",
+                "select sink(allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     format: 'parquet',",
+                "     partitionFileNames:['2025_01_Sales.parquet'],",
+                "     umask: 0022,",
+                "     preCommands: [],",
+                "     postCommands: [],",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true,",
+                "     partitionBy('hash', 1)) ~> sinksales"
+            ]
+        }
+    },
+    "type": "Microsoft.DataFactory/factories/dataflows"
+}
