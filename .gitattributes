@@ -1,0 +1,5 @@
+# Language statistics shown by GitHub
+# The Azure Data Factory pipelines are this project's code: count them as JSON
+ADF/**/*.json linguist-detectable=true
+Codes/*.json linguist-detectable=true
+Data/** linguist-vendored
