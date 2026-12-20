@@ -1,0 +1,20 @@
+{
+    "name": "sink_data_science_models",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "linkedserviceDl",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "Parquet",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileSystem": "data-science-models"
+            },
+            "compressionCodec": "snappy"
+        },
+        "schema": []
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

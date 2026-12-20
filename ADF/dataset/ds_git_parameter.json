@@ -1,0 +1,20 @@
+{
+    "name": "ds_git_parameter",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "linkedserviceDl",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "Json",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileName": "Dynamic_Pipeline.json",
+                "fileSystem": "pipeline-parameters"
+            }
+        },
+        "schema": {}
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

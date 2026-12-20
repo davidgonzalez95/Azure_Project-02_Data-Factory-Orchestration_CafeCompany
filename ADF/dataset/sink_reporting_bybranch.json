@@ -1,0 +1,24 @@
+{
+    "name": "sink_reporting_bybranch",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "linkedserviceDl",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {},
+        "annotations": [],
+        "type": "DelimitedText",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileSystem": "hq-data-monthly-report"
+            },
+            "columnDelimiter": ",",
+            "escapeChar": "\\",
+            "firstRowAsHeader": true,
+            "quoteChar": "\""
+        },
+        "schema": []
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

@@ -1,0 +1,24 @@
+{
+    "name": "ds_dimensional_data",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "linkedserviceDl",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {},
+        "annotations": [],
+        "type": "DelimitedText",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileSystem": "dimensional-data"
+            },
+            "columnDelimiter": ";",
+            "escapeChar": "\\",
+            "firstRowAsHeader": true,
+            "quoteChar": "\""
+        },
+        "schema": []
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

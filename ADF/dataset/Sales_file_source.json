@@ -1,0 +1,24 @@
+{
+    "name": "Sales_file_source",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "linkedserviceDl",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {},
+        "annotations": [],
+        "type": "DelimitedText",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileSystem": "fact-data"
+            },
+            "columnDelimiter": ";",
+            "escapeChar": "\\",
+            "firstRowAsHeader": true,
+            "quoteChar": "\""
+        },
+        "schema": []
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}
