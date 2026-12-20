@@ -4,13 +4,14 @@
 
 1. [Project Description](#project-description)
 2. [Technical Components](#technical-components)
-3. [Pipeline Architecture](#pipeline-architecture)
+3. [Data Architecture](#data-architecture)
+4. [Pipeline Architecture](#pipeline-architecture)
    - [1- PL_Extract_Data](#pl_extract_data)
    - [2- PL_Trans_Load_Fact_Table](#pl_trans_load_fact_table)
    - [3- PL_Load_Dim_Tables](#pl_load_dim_tables)
    - [4- Type of trigger](#type-of-trigger)
-4. [Monitoring and notifications](#monitoring-and-notifications)
-5. [Results](#results)
+5. [Monitoring and notifications](#monitoring-and-notifications)
+6. [Results](#results)
 
 ## Project Description <a name="project-description"></a>
 
@@ -26,6 +27,15 @@
  - **ETL Pipelines:** Data transformation and loading processes.
  - **Scheduled Triggers:** Automated pipeline execution.
  - **Monitoring and Notifications:** Alerts for success or failure events.
+
+## Data Architecture <a name="data-architecture"></a>
+
+<img src="Pictures/Architecture_Project_02.png" alt="image" width="550" height="auto">
+
+<p align="justify">Each branch's sales file is copied from GitHub to the <b>fact-data</b> container. A mapping data flow
+turns it into the monthly KPIs for headquarters (<b>hq-data-monthly-report</b>) and a Parquet file for the data
+science team (<b>data-science-models</b>), where the branch and product descriptions from <b>dimensional-data</b>
+are also copied. Any pipeline failure sends an email alert.</p>
 
 ## Pipeline Architecture <a name="pipeline-architecture"></a>
 
